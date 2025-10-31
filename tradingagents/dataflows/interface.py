@@ -17,8 +17,58 @@ from .alpha_vantage import (
 )
 from .alpha_vantage_common import AlphaVantageRateLimitError
 
+# Global market-aware aggregators
+from .global_news import get_global_news as get_global_news_aggregator
+from .global_fundamentals import (
+    get_global_balance_sheet,
+    get_global_income_statement,
+    get_global_cashflow
+)
+
 # Configuration and routing logic
 from .config import get_config
+
+
+# ===== Wrapper Functions =====
+
+def get_news_with_company_name(ticker: str, start_date: str, end_date: str) -> str:
+    """
+    Wrapper for get_global_news that automatically extracts company name.
+    This allows agents to call get_news(ticker, start_date, end_date) without company_name.
+    
+    Args:
+        ticker: Stock ticker symbol (e.g., "267260.ks", "AAPL")
+        start_date: Start date in YYYY-MM-DD format
+        end_date: End date in YYYY-MM-DD format
+    
+    Returns:
+        Formatted news report
+    """
+    company_name = ticker.split('.')[0]  # Default: use stock code
+    
+    # Try to get actual company name for Korean stocks
+    ticker_upper = ticker.upper()
+    if ticker_upper.endswith(('.KS', '.KQ')):
+        try:
+            from .korea_data import get_korea_stock_code, _get_company_name_fast
+            
+            stock_code = get_korea_stock_code(ticker)
+            
+            # Use fast company name lookup (doesn't require full KRX listing)
+            resolved_name = _get_company_name_fast(stock_code)
+            if resolved_name:
+                company_name = resolved_name
+                print(f"DEBUG: Resolved Korean company name: {company_name} (ticker: {ticker})")
+            else:
+                print(f"DEBUG: Using stock code as company name for {ticker}")
+        except Exception as e:
+            print(f"DEBUG: Could not resolve Korean company name for {ticker}: {e}")
+            # Fallback: use stock code as company name
+    
+    # For US stocks, ticker itself is often the company identifier
+    # Could add similar logic for other markets if needed
+    
+    return get_global_news_aggregator(ticker, company_name, start_date, end_date)
 
 # Tools organized by category
 TOOLS_CATEGORIES = {
@@ -81,22 +131,26 @@ VENDOR_METHODS = {
         "openai": get_fundamentals_openai,
     },
     "get_balance_sheet": {
+        "global": get_global_balance_sheet,  # Market-aware global aggregator
         "alpha_vantage": get_alpha_vantage_balance_sheet,
         "yfinance": get_yfinance_balance_sheet,
         "local": get_simfin_balance_sheet,
     },
     "get_cashflow": {
+        "global": get_global_cashflow,  # Market-aware global aggregator
         "alpha_vantage": get_alpha_vantage_cashflow,
         "yfinance": get_yfinance_cashflow,
         "local": get_simfin_cashflow,
     },
     "get_income_statement": {
+        "global": get_global_income_statement,  # Market-aware global aggregator
         "alpha_vantage": get_alpha_vantage_income_statement,
         "yfinance": get_yfinance_income_statement,
         "local": get_simfin_income_statements,
     },
     # news_data
     "get_news": {
+        "global": get_news_with_company_name,  # Wrapper that auto-extracts company name
         "alpha_vantage": get_alpha_vantage_news,
         "openai": get_stock_news_openai,
         "google": get_google_news,

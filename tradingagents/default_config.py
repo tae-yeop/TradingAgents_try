@@ -27,12 +27,18 @@ DEFAULT_CONFIG = {
     "data_vendors": {
         "core_stock_apis": "yfinance",       # Options: yfinance, alpha_vantage, local
         "technical_indicators": "yfinance",  # Options: yfinance, alpha_vantage, local
-        "fundamental_data": "alpha_vantage", # Options: openai, alpha_vantage, local
-        "news_data": "alpha_vantage",        # Options: openai, alpha_vantage, google, local
+        "fundamental_data": "global",        # Options: global (market-aware), alpha_vantage, yfinance, local
+        "news_data": "global",               # Options: global (market-aware), alpha_vantage, google, openai, local
     },
     # Tool-level configuration (takes precedence over category-level)
     "tool_vendors": {
-        # Example: "get_stock_data": "alpha_vantage",  # Override category default
-        # Example: "get_news": "openai",               # Override category default
+        # Global aggregators with market-aware fallback (recommended)
+        "get_balance_sheet": "global",     # Auto-detects market and uses best source
+        "get_cashflow": "global",          # Auto-detects market and uses best source
+        "get_income_statement": "global",  # Auto-detects market and uses best source
+        "get_news": "global",              # Auto-detects market and uses best source
+        # Example overrides:
+        # "get_stock_data": "alpha_vantage",  # Override to specific vendor
+        # "get_news": "openai",               # Override global aggregator
     },
 }
