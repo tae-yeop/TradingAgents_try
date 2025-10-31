@@ -1,6 +1,7 @@
 import chromadb
 from chromadb.config import Settings
 from openai import OpenAI
+import os
 
 
 class FinancialSituationMemory:
@@ -10,8 +11,20 @@ class FinancialSituationMemory:
         else:
             self.embedding = "text-embedding-3-small"
         self.client = OpenAI(base_url=config["backend_url"])
-        self.chroma_client = chromadb.Client(Settings(allow_reset=True))
-        self.situation_collection = self.chroma_client.create_collection(name=name)
+        
+        # Use persistent storage for long-term learning
+        storage_path = config.get("memory_path", "./data/chromadb")
+        os.makedirs(storage_path, exist_ok=True)
+        
+        self.chroma_client = chromadb.PersistentClient(path=storage_path)
+        
+        # Try to get existing collection or create new one
+        try:
+            self.situation_collection = self.chroma_client.get_collection(name=name)
+            print(f"✅ Loaded existing memory: {name} ({self.situation_collection.count()} memories)")
+        except:
+            self.situation_collection = self.chroma_client.create_collection(name=name)
+            print(f"🆕 Created new memory: {name}")
 
     def get_embedding(self, text):
         """Get OpenAI embedding for a text"""
@@ -65,6 +78,40 @@ class FinancialSituationMemory:
             )
 
         return matched_results
+
+    def get_memory_stats(self):
+        """Get statistics about stored memories"""
+        count = self.situation_collection.count()
+        
+        # Get storage path safely
+        storage_path = "chromadb"
+        try:
+            if hasattr(self.chroma_client, 'get_settings'):
+                settings = self.chroma_client.get_settings()
+                if hasattr(settings, 'persist_directory'):
+                    storage_path = settings.persist_directory
+        except:
+            pass
+        
+        return {
+            "collection_name": self.situation_collection.name,
+            "total_memories": count,
+            "storage_type": "persistent",
+            "storage_path": storage_path
+        }
+
+    def clear_memory(self):
+        """Clear all memories from this collection (use with caution!)"""
+        try:
+            count = self.situation_collection.count()
+            if count > 0:
+                all_ids = [str(i) for i in range(count)]
+                self.situation_collection.delete(ids=all_ids)
+                print(f"🗑️  Cleared {count} memories from {self.situation_collection.name}")
+            return count
+        except Exception as e:
+            print(f"⚠️  Error clearing memory: {e}")
+            return 0
 
 
 if __name__ == "__main__":

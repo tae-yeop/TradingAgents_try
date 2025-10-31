@@ -55,7 +55,12 @@ class MessageBuffer:
             "Bull Researcher": "pending",
             "Bear Researcher": "pending",
             "Research Manager": "pending",
-            # Trading Team
+            # Multi-Timeframe Trading Team
+            "Short Trader": "pending",
+            "Swing Trader": "pending",
+            "Long Trader": "pending",
+            "Strategy Coordinator": "pending",
+            # Original Trader (after coordinator)
             "Trader": "pending",
             # Risk Management Team
             "Risky Analyst": "pending",
@@ -72,6 +77,11 @@ class MessageBuffer:
             "fundamentals_report": None,
             "investment_plan": None,
             "trader_investment_plan": None,
+            # Multi-Timeframe Strategies
+            "short_strategy": None,
+            "swing_strategy": None,
+            "long_strategy": None,
+            "unified_strategy": None,
             "final_trade_decision": None,
         }
 
@@ -113,6 +123,11 @@ class MessageBuffer:
                 "fundamentals_report": "Fundamentals Analysis",
                 "investment_plan": "Research Team Decision",
                 "trader_investment_plan": "Trading Team Plan",
+                # Multi-Timeframe Strategies
+                "short_strategy": "Short-Term Strategy (1-7 days)",
+                "swing_strategy": "Swing Strategy (1 week - 2 months)",
+                "long_strategy": "Long-Term Strategy (3+ months)",
+                "unified_strategy": "Unified Strategy Recommendation",
                 "final_trade_decision": "Portfolio Management Decision",
             }
             self.current_report = (
@@ -226,7 +241,13 @@ def update_display(layout, spinner_text=None):
             "Fundamentals Analyst",
         ],
         "Research Team": ["Bull Researcher", "Bear Researcher", "Research Manager"],
-        "Trading Team": ["Trader"],
+        "Trading Team": [
+            "Short Trader",
+            "Swing Trader",
+            "Long Trader",
+            "Strategy Coordinator",
+            "Trader",
+        ],
         "Risk Management": ["Risky Analyst", "Neutral Analyst", "Safe Analyst"],
         "Portfolio Management": ["Portfolio Manager"],
     }
@@ -989,6 +1010,27 @@ def run_analysis():
                     )
                     # Set first risk analyst to in_progress
                     message_buffer.update_agent_status("Risky Analyst", "in_progress")
+
+                # Multi-Timeframe Strategy Team (신규)
+                if "short_strategy" in chunk and chunk["short_strategy"]:
+                    message_buffer.update_report_section(
+                        "short_strategy", chunk["short_strategy"]
+                    )
+                
+                if "swing_strategy" in chunk and chunk["swing_strategy"]:
+                    message_buffer.update_report_section(
+                        "swing_strategy", chunk["swing_strategy"]
+                    )
+                
+                if "long_strategy" in chunk and chunk["long_strategy"]:
+                    message_buffer.update_report_section(
+                        "long_strategy", chunk["long_strategy"]
+                    )
+                
+                if "unified_strategy" in chunk and chunk["unified_strategy"]:
+                    message_buffer.update_report_section(
+                        "unified_strategy", chunk["unified_strategy"]
+                    )
 
                 # Risk Management Team - Handle Risk Debate State
                 if "risk_debate_state" in chunk and chunk["risk_debate_state"]:

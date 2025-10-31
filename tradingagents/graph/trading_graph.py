@@ -90,6 +90,11 @@ class TradingAgentsGraph:
         self.trader_memory = FinancialSituationMemory("trader_memory", self.config)
         self.invest_judge_memory = FinancialSituationMemory("invest_judge_memory", self.config)
         self.risk_manager_memory = FinancialSituationMemory("risk_manager_memory", self.config)
+        
+        # Multi-Timeframe Strategy memories
+        self.short_memory = FinancialSituationMemory("short_term_trader_memory", self.config)
+        self.swing_memory = FinancialSituationMemory("swing_trader_memory", self.config)
+        self.long_memory = FinancialSituationMemory("long_term_trader_memory", self.config)
 
         # Create tool nodes
         self.tool_nodes = self._create_tool_nodes()
@@ -106,6 +111,10 @@ class TradingAgentsGraph:
             self.invest_judge_memory,
             self.risk_manager_memory,
             self.conditional_logic,
+            # Multi-Timeframe Strategy memories
+            short_memory=self.short_memory,
+            swing_memory=self.swing_memory,
+            long_memory=self.long_memory,
         )
 
         self.propagator = Propagator()
@@ -213,6 +222,11 @@ class TradingAgentsGraph:
                 ],
             },
             "trader_investment_decision": final_state["trader_investment_plan"],
+            # Multi-Timeframe Strategies
+            "short_strategy": final_state.get("short_strategy", ""),
+            "swing_strategy": final_state.get("swing_strategy", ""),
+            "long_strategy": final_state.get("long_strategy", ""),
+            "unified_strategy": final_state.get("unified_strategy", ""),
             "risk_debate_state": {
                 "risky_history": final_state["risk_debate_state"]["risky_history"],
                 "safe_history": final_state["risk_debate_state"]["safe_history"],

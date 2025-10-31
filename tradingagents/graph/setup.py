@@ -25,6 +25,10 @@ class GraphSetup:
         invest_judge_memory,
         risk_manager_memory,
         conditional_logic: ConditionalLogic,
+        # Multi-Timeframe Strategy memories
+        short_memory=None,
+        swing_memory=None,
+        long_memory=None,
     ):
         """Initialize with required components."""
         self.quick_thinking_llm = quick_thinking_llm
@@ -36,6 +40,10 @@ class GraphSetup:
         self.invest_judge_memory = invest_judge_memory
         self.risk_manager_memory = risk_manager_memory
         self.conditional_logic = conditional_logic
+        # Multi-Timeframe Strategy memories
+        self.short_memory = short_memory
+        self.swing_memory = swing_memory
+        self.long_memory = long_memory
 
     def setup_graph(
         self, selected_analysts=["market", "social", "news", "fundamentals"]
@@ -97,6 +105,20 @@ class GraphSetup:
         )
         trader_node = create_trader(self.quick_thinking_llm, self.trader_memory)
 
+        # Create Multi-Timeframe Strategy nodes
+        short_term_trader_node = create_short_term_trader(
+            self.quick_thinking_llm, self.short_memory
+        )
+        swing_trader_node = create_swing_trader(
+            self.quick_thinking_llm, self.swing_memory
+        )
+        long_term_trader_node = create_long_term_trader(
+            self.deep_thinking_llm, self.long_memory  # Use deep thinking for long-term
+        )
+        strategy_coordinator_node = create_strategy_coordinator(
+            self.deep_thinking_llm  # Use deep thinking for synthesis
+        )
+
         # Create risk analysis nodes
         risky_analyst = create_risky_debator(self.quick_thinking_llm)
         neutral_analyst = create_neutral_debator(self.quick_thinking_llm)
@@ -121,6 +143,11 @@ class GraphSetup:
         workflow.add_node("Bear Researcher", bear_researcher_node)
         workflow.add_node("Research Manager", research_manager_node)
         workflow.add_node("Trader", trader_node)
+        # Add Multi-Timeframe Strategy nodes
+        workflow.add_node("Short Trader", short_term_trader_node)
+        workflow.add_node("Swing Trader", swing_trader_node)
+        workflow.add_node("Long Trader", long_term_trader_node)
+        workflow.add_node("Strategy Coordinator", strategy_coordinator_node)
         workflow.add_node("Risky Analyst", risky_analyst)
         workflow.add_node("Neutral Analyst", neutral_analyst)
         workflow.add_node("Safe Analyst", safe_analyst)
@@ -169,7 +196,18 @@ class GraphSetup:
                 "Research Manager": "Research Manager",
             },
         )
-        workflow.add_edge("Research Manager", "Trader")
+        
+        # Multi-Timeframe Strategy workflow (sequential execution to avoid state conflicts)
+        # After Research Manager, run 3 traders sequentially
+        workflow.add_edge("Research Manager", "Short Trader")
+        workflow.add_edge("Short Trader", "Swing Trader")
+        workflow.add_edge("Swing Trader", "Long Trader")
+        
+        # After all 3 traders, go to Strategy Coordinator
+        workflow.add_edge("Long Trader", "Strategy Coordinator")
+        
+        # Strategy Coordinator outputs unified strategy, then continues to Trader
+        workflow.add_edge("Strategy Coordinator", "Trader")
         workflow.add_edge("Trader", "Risky Analyst")
         workflow.add_conditional_edges(
             "Risky Analyst",

@@ -8,6 +8,11 @@ DEFAULT_CONFIG = {
         os.path.abspath(os.path.join(os.path.dirname(__file__), ".")),
         "dataflows/data_cache",
     ),
+    # Memory storage (persistent learning)
+    "memory_path": os.path.join(
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+        "data/chromadb",
+    ),
     # LLM settings
     "llm_provider": "openai",
     "deep_think_llm": "o4-mini",

@@ -19,6 +19,12 @@ from .managers.risk_manager import create_risk_manager
 
 from .trader.trader import create_trader
 
+# Multi-timeframe traders (NEW)
+from .traders.short_term_trader import create_short_term_trader
+from .traders.swing_trader import create_swing_trader
+from .traders.long_term_trader import create_long_term_trader
+from .traders.strategy_coordinator import create_strategy_coordinator
+
 __all__ = [
     "FinancialSituationMemory",
     "AgentState",
@@ -37,4 +43,9 @@ __all__ = [
     "create_safe_debator",
     "create_social_media_analyst",
     "create_trader",
+    # Multi-timeframe traders
+    "create_short_term_trader",
+    "create_swing_trader",
+    "create_long_term_trader",
+    "create_strategy_coordinator",
 ]
