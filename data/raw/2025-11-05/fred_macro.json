@@ -1,0 +1,17 @@
+{
+  "hy_oas": {
+    "error": "FRED_API_KEY 없음"
+  },
+  "treasury_10y": {
+    "error": "FRED_API_KEY 없음"
+  },
+  "fed_funds": {
+    "error": "FRED_API_KEY 없음"
+  },
+  "usd_krw": {
+    "error": "FRED_API_KEY 없음"
+  },
+  "vix": {
+    "error": "FRED_API_KEY 없음"
+  }
+}

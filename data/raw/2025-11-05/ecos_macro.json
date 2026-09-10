@@ -1,0 +1,8 @@
+{
+  "cpi": {
+    "error": "ECOS_API_KEY 없음"
+  },
+  "m2": {
+    "error": "ECOS_API_KEY 없음"
+  }
+}
